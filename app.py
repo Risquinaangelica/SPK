@@ -1,8 +1,3 @@
-"""
-Subsistem Dialog - SPK Pemilihan Produk Flash Sale (LightGBM + AHP-TOPSIS)
-Jalankan: streamlit run app.py
-Tampilan lama tersimpan di app_lama.py (logika perhitungan sama, di dss_core.py).
-"""
 import html
 import json
 
@@ -11,12 +6,12 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from dss_core import (CRIT_NAMES, CRIT_TYPE, CRITERIA, STRATEGIES, ahp, critical_change, impact_range,
+from dss_core import (CRIT_NAMES, CRIT_TYPE, CRITERIA, STRATEGIES, ahp, critical_change,
                       margin_clipped, margin_shift_bounds, run_decision, sensitivity_oat, strategy_matrix)
 
 st.set_page_config(page_title="Perencana Flash Sale", layout="wide")
 
-# ------------------------------------------------------------------ tampilan (latar putih, aksen ungu)
+
 INK, MUTED, RULE, PAPER, PANEL = "#1B1430", "#6B6385", "#ECE8F3", "#FFFFFF", "#F5F2FA"
 LINE = "#CFC6E3"                                   # garis bawah judul tabel
 STICKER, UP, DOWN, DATA = "#C084FC", "#1B1430", "#D13A4B", "#C026D3"
@@ -235,7 +230,7 @@ def chart_style(ch):
                                 title=None, symbolStrokeWidth=3))
 
 
-# ------------------------------------------------------------------ data
+# data
 @st.cache_data
 def load_data():
     tab = pd.read_csv("data/criteria.csv", dtype={"StockCode": str}).set_index("StockCode")
@@ -248,7 +243,7 @@ def load_data():
 
 tab, ev, ft, ms = load_data()
 
-# ------------------------------------------------------------------ sidebar: input manajer
+#  sidebar: input manajer
 SHORT = {"Omzet": "Omzet", "Margin": "Margin", "Pengurangan Stok": "Stok", "Kustom": "Kustom"}
 FILTERS = {"none": "Di atas modal", "omzet": "Omzet tidak turun", "laba": "Laba tidak turun"}
 FILTER_NOTE = {"none": "Harga diskon ≥ biaya pokok",
@@ -268,7 +263,7 @@ with st.sidebar:
                         help="Syarat yang harus dipenuhi produk agar boleh masuk slot, di luar peringkat "
                              "TOPSIS. Makin ketat syaratnya, makin sedikit produk yang lolos.")
     with st.expander("Lanjutan"):
-        margin_box = st.container()          # diisi setelah data unggahan dibaca (batasnya ikut data)
+        margin_box = st.container()
         up = st.file_uploader("Data stok dan biaya (CSV)", type="csv",
                               help="Kolom: StockCode, margin_rate (0–1), stock. Menggantikan data simulasi.")
         if up is not None:
@@ -283,7 +278,7 @@ with st.sidebar:
             st.caption(f"Memakai {up.name}.")
     with margin_box:
         m_lo, m_hi = margin_shift_bounds(tab)
-        if "margin_shift" in st.session_state:          # data diganti -> jaga nilai tetap di rentang baru
+        if "margin_shift" in st.session_state:
             st.session_state.margin_shift = int(np.clip(st.session_state.margin_shift, m_lo, m_hi))
         else:
             st.session_state.margin_shift = 0
@@ -298,7 +293,7 @@ with st.sidebar:
             st.caption(f"{n_floor + n_ceil} produk mentok di batas margin "
                        f"{'1%' if n_floor else '95%'}, jadi geserannya tidak penuh untuk produk itu.")
 
-# ------------------------------------------------------------------ hitung
+# hitung
 if strategy == "Kustom":
     if "custom_A" not in st.session_state:
         st.session_state.custom_A = strategy_matrix("Omzet")
@@ -326,7 +321,7 @@ with top_r:
     page = seg("Halaman", PAGES, "Rekomendasi", key="nav", label_visibility="collapsed")
 show('<div class="topline"></div>')
 
-# ------------------------------------------------------------------ 1. Rekomendasi
+#  Rekomendasi
 if page == "Rekomendasi":
     n = sm["n_selected"]
     d_rev = sm["rev_sale"] - sm["rev_base"]
@@ -408,7 +403,7 @@ if page == "Rekomendasi":
                         "Di bawah biaya pokok", "Terpilih"]
         st.dataframe(full.round(3), hide_index=True)
 
-# ------------------------------------------------------------------ 2. Bobot kriteria
+# Bobot kriteria
 if page == "Bobot":
     cr_ok = res_ahp["consistent"]
     top = weights.idxmax()
@@ -454,10 +449,8 @@ if page == "Bobot":
     bars = base.mark_bar(height=9, cornerRadiusEnd=2)
     labels = base.mark_text(align="left", dx=4, fontSize=11).encode(text="Label:N", color=alt.value(MUTED))
     st.altair_chart(chart_style((bars + labels).properties(height=430)), theme=None)
-    show('<p class="small">Pada strategi pengurangan stok, tren penjualan (C5) diperlakukan sebagai cost: '
-         'produk yang penjualannya menurun lebih mendesak dihabiskan stoknya.</p>')
-
-# ------------------------------------------------------------------ 3. Skenario
+    
+# Skenario
 if page == "Skenario":
     show('<p class="lead">Bandingkan hasil ketiga strategi pada beberapa tingkat diskon. Jumlah slot, '
          'asumsi margin, dan syarat produk mengikuti panel kiri.</p>')
@@ -486,38 +479,17 @@ if page == "Skenario":
     else:
         show('<p class="small">Pilih minimal satu tingkat diskon untuk dibandingkan.</p>')
 
-    rg = impact_range(tab, sel.index, discount, margin_shift)
-    if not rg.empty:
-        show(f'<h3 class="sec">Rentang dampak bila ramalan meleset</h3>')
-        show(f'<p class="small">Daftar produk strategi {strategy.lower()} dan diskon {int(discount*100)}% '
-             'dari panel kiri tetap; hanya permintaan yang diganti ke batas bawah (pesimis) atau batas atas '
-             '(optimis) rentang ramalan. Stok dan harga tidak berubah.</p>')
-        signed = lambda f: (lambda v: f'<span class="{cls(v)}">{f(v)}</span>')
-        rg.columns = ["Skenario", "Selisih unit", "Selisih omzet", "Selisih laba"]
-        table(rg, fmt={"Selisih unit": signed(lambda v: ("+" if v > 0 else "") + num(v)),
-                       "Selisih omzet": signed(lambda v: gbp(v, sign=True)),
-                       "Selisih laba": signed(lambda v: gbp(v, sign=True))})
-
-# ------------------------------------------------------------------ 4. Sensitivitas
+# Sensitivitas
 if page == "Sensitivitas":
-    show(f'<p class="lead">Bobot satu kriteria diubah, lalu bobot lainnya disesuaikan agar totalnya tetap 1. '
-         f'Angka di tabel adalah jumlah produk yang keluar dari {slots} teratas. Makin gelap, makin sensitif.</p>')
     oat = sensitivity_oat(tab, weights, types, slots)
     piv = oat.pivot(index="kriteria", columns="perubahan", values="produk_keluar_topN")
     piv.columns = [f"{int(c*100):+d}%".replace("-", "−") for c in piv.columns]
     piv.insert(0, "Kriteria", [f"{k} {CRIT_NAMES[k]}" for k in piv.index])
     piv.insert(1, "Bobot", [num(weights[k], 3) for k in piv.index])
-    hm = max(int(piv.iloc[:, 2:].values.max()), 5)   # skala tetap: 5 produk berganti = paling gelap
+    hm = max(int(piv.iloc[:, 2:].values.max()), 5)
     table(piv.reset_index(drop=True), heat=list(piv.columns[2:]), heat_max=hm,
           fmt={c: (lambda v: str(int(v))) for c in piv.columns[2:]})
-    rho = oat["spearman_rank"].min()
-    show(f'<p class="small">Korelasi peringkat terendah terhadap peringkat awal: {num(rho, 3)}. '
-         'Menaikkan semua bobot bersamaan tidak diuji karena setelah dinormalisasi bobotnya kembali sama '
-         'dan hasilnya pasti identik.</p>')
-
-    show('<h3 class="sec">Titik kritis</h3>')
-    show('<p class="small">Perubahan bobot terkecil yang sudah mengganti minimal satu produk di daftar. '
-         'Perhitungannya agak lama karena mencoba setiap langkah 1%.</p>')
+    
     if st.button("Hitung titik kritis"):
         cc = critical_change(tab, weights, types, slots)
         out = pd.DataFrame({
@@ -530,21 +502,11 @@ if page == "Sensitivitas":
         })
         table(out)
 
-# ------------------------------------------------------------------ 5. Peramalan
+# Peramalan
 if page == "Peramalan":
     best = ms["best_model"]
     new_fmt = "WAPE_val_%" in ev.columns
-    row_best = ev[ev["model"] == best].iloc[0] if (ev["model"] == best).any() else ev.iloc[-1]
-    is_base = ev["model"].str.contains("MA4|Moving", regex=True)
-    row_ma = ev[is_base].iloc[0]
-    better = row_best["WAPE_%"] < row_ma["WAPE_%"]
-    t0, t1 = pd.Timestamp(ms["test_weeks"][0]), pd.Timestamp(ms["test_weeks"][1])
-    show(f'<p class="lead">Metode terpilih untuk C1: <b>{html.escape(best)}</b>. '
-         f'Pada 12 minggu uji ({t0.day} {BULAN[t0.month-1]} – {t1.day} {BULAN[t1.month-1]} {t1.year}) '
-         f'ramalannya meleset rata-rata <b>{num(row_best["WAPE_%"], 1)}%</b> dari penjualan aktual, '
-         f'{"lebih baik" if better else "lebih buruk"} daripada moving average 4 minggu ({num(row_ma["WAPE_%"], 1)}%), '
-         f'dan lebih akurat pada {ms["lgbm_better_products"]} dari {len(tab)} produk.</p>')
-
+   
     if new_fmt:
         show(f'<p class="small">Semua metode diuji walk-forward: tiap minggu model dilatih ulang dengan data '
              f'sebelum minggu itu. Aturan pemilihan ditetapkan sebelum melihat data uji: '
@@ -563,15 +525,8 @@ if page == "Peramalan":
         if ms.get("significance"):
             sg = pd.DataFrame(ms["significance"])
             sg.columns = ["Pembanding", "Statistik DM (HLN)", "p Diebold-Mariano", "p Wilcoxon per produk"]
-            show('<h3 class="sec">Uji signifikansi</h3>')
-            show(f'<p class="small">H1: {html.escape(best)} lebih akurat daripada pembanding '
-                 '(satu sisi, α 0,05).</p>')
             table(sg, fmt={c: (lambda v: num(v, 4)) for c in sg.columns[1:]})
-        if "interval_quantiles" in ms:
-            ql, qh = ms["interval_quantiles"]
-            show(f'<p class="small">Rentang ketidakpastian C1 memakai LightGBM kuantil {num(ql*100, 1)}%–'
-                 f'{num(qh*100, 1)}% (lebar dipilih di validasi, cakupan {num(ms["interval_coverage_val"], 1)}%; '
-                 f'di 12 minggu uji {num(ms["interval_coverage_test"], 1)}%, target 80%).</p>')
+        
     else:
         table(pd.DataFrame({"Model": ev["model"], "MAE (unit/minggu)": ev["MAE"], "WAPE": ev["WAPE_%"]}),
               fmt={"MAE (unit/minggu)": lambda v: num(v, 1), "WAPE": lambda v: num(v, 1) + "%"})
@@ -601,10 +556,8 @@ if page == "Peramalan":
         show(f'<p class="small">Ramalan minggu depan: <b>{num(r["forecast"])}</b> unit '
              f'(rentang {num(r["forecast_lo"])}–{num(r["forecast_hi"])} unit).</p>')
 
-# ------------------------------------------------------------------ 6. Data
+# Data
 if page == "Data":
-    show('<p class="lead">Nilai keenam kriteria untuk setiap produk alternatif. Kolom bertanda bintang '
-         'memakai data simulasi.</p>')
     nice = tab.rename(columns={
         "Description": "Produk", "price": "Harga", "unit_cost": "Biaya pokok*", "margin_rate": "Margin*",
         "stock": "Stok*", "forecast": "C1 Prediksi", "forecast_lo": "C1 batas bawah",
