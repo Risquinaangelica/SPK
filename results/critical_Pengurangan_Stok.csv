@@ -1,0 +1,7 @@
+kriteria,nama,bobot,kritis_naik_%,kritis_naik_abs,kritis_turun_%,kritis_turun_abs
+C1,Prediksi Permintaan,0.13095906486532613,11,0.0144,25,0.0327
+C2,Elastisitas Harga,0.21580478915787865,19,0.041,1,0.0022
+C3,Margin per Unit,0.04102329794525611,53,0.0217,1,0.0004
+C4,Ketersediaan Stok,0.47001055798795166,1,0.0047,15,0.0705
+C5,Tren Penjualan,0.07100326871007927,90,0.0639,36,0.0256
+C6,Tingkat Retur,0.07119902133350822,3,0.0021,25,0.0178

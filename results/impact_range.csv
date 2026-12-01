@@ -1,0 +1,10 @@
+Skenario,units,d_rev,d_profit,strategi
+Pesimis,1624.66,1775.26,-486.24,Omzet
+Dasar,4385.25,3954.69,-1511.3,Omzet
+Optimis,7052.91,6194.58,-2413.97,Omzet
+Pesimis,963.23,1648.41,-363.35,Margin
+Dasar,2388.1,3557.59,-1003.8,Margin
+Optimis,3978.58,5468.89,-2011.58,Margin
+Pesimis,1292.86,1660.64,-339.73,Pengurangan Stok
+Dasar,3382.27,3595.77,-1136.64,Pengurangan Stok
+Optimis,5872.99,5953.48,-1969.87,Pengurangan Stok

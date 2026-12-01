@@ -1,0 +1,18 @@
+{
+  "baris_mentah": 1067371,
+  "duplikat_dibuang": 34335,
+  "baris_non_produk_dibuang": 5788,
+  "baris_penjualan_valid": 1003363,
+  "baris_pembatalan": 17915,
+  "periode_minggu": [
+    "2009-11-30",
+    "2011-11-28"
+  ],
+  "jumlah_minggu": 105,
+  "produk_total": 4896,
+  "produk_rutin_80pct": 687,
+  "produk_rutin_dan_aktif": 676,
+  "alternatif_dipilih": 100,
+  "baris_harga_anomali": 1367,
+  "minggu_produk_diredam": 523
+}

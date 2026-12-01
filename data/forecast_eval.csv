@@ -1,0 +1,10 @@
+model,WAPE_val_%,bias_val_%,MAE,WAPE_%,bias_%,WAPE_total_mingguan_%,menang_vs_MA4,lolos_bias,terpilih
+LGB L1 + fitur pesanan,47.707,-19.569,118.054,44.716,-11.423,16.183,63,False,False
+"LGB langsung, loss L1",48.381,-18.359,118.429,44.858,-10.969,15.088,70,False,False
+LGB Tweedie + fitur pesanan,49.151,-8.126,121.288,45.941,0.406,11.621,57,True,True
+"LGB langsung, loss Tweedie",50.032,-6.804,121.665,46.084,1.102,11.036,59,True,False
+Exponential Smoothing (ETS),50.49,-2.887,122.054,46.231,-5.712,11.838,62,True,False
+"LGB langsung, loss L2",51.343,-1.445,125.885,47.682,4.218,9.805,55,True,False
+"LGB residual, loss L2 (versi lama)",52.959,2.88,124.607,47.198,-2.128,11.272,58,True,False
+MA4 (baseline),54.299,-3.377,125.949,47.707,-3.961,13.193,0,True,False
+Seasonal Naive (lag 52),78.701,16.584,194.922,73.832,31.578,31.578,14,False,False

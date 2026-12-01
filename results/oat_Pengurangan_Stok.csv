@@ -1,0 +1,25 @@
+kriteria,nama,perubahan,bobot_awal,bobot_baru,produk_keluar_topN,overlap_topN_%,spearman_rank
+C1,Prediksi Permintaan,-0.2,0.131,0.1048,0,100.0,0.9957
+C1,Prediksi Permintaan,-0.1,0.131,0.1179,0,100.0,0.999
+C1,Prediksi Permintaan,0.1,0.131,0.1441,0,100.0,0.9989
+C1,Prediksi Permintaan,0.2,0.131,0.1572,1,95.0,0.996
+C2,Elastisitas Harga,-0.2,0.2158,0.1726,2,90.0,0.9936
+C2,Elastisitas Harga,-0.1,0.2158,0.1942,2,90.0,0.9981
+C2,Elastisitas Harga,0.1,0.2158,0.2374,0,100.0,0.998
+C2,Elastisitas Harga,0.2,0.2158,0.259,1,95.0,0.9919
+C3,Margin per Unit,-0.2,0.041,0.0328,1,95.0,0.9995
+C3,Margin per Unit,-0.1,0.041,0.0369,1,95.0,0.9997
+C3,Margin per Unit,0.1,0.041,0.0451,0,100.0,0.9997
+C3,Margin per Unit,0.2,0.041,0.0492,0,100.0,0.9995
+C4,Ketersediaan Stok,-0.2,0.47,0.376,4,80.0,0.9721
+C4,Ketersediaan Stok,-0.1,0.47,0.423,0,100.0,0.9943
+C4,Ketersediaan Stok,0.1,0.47,0.517,2,90.0,0.9949
+C4,Ketersediaan Stok,0.2,0.47,0.564,2,90.0,0.9877
+C5,Tren Penjualan,-0.2,0.071,0.0568,0,100.0,0.9999
+C5,Tren Penjualan,-0.1,0.071,0.0639,0,100.0,1.0
+C5,Tren Penjualan,0.1,0.071,0.0781,0,100.0,0.9998
+C5,Tren Penjualan,0.2,0.071,0.0852,0,100.0,0.9998
+C6,Tingkat Retur,-0.2,0.0712,0.057,0,100.0,0.9986
+C6,Tingkat Retur,-0.1,0.0712,0.0641,0,100.0,0.9992
+C6,Tingkat Retur,0.1,0.0712,0.0783,1,95.0,0.9994
+C6,Tingkat Retur,0.2,0.0712,0.0854,1,95.0,0.9979

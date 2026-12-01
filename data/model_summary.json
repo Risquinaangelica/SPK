@@ -1,0 +1,69 @@
+{
+  "val_weeks": [
+    "2011-07-18",
+    "2011-09-05"
+  ],
+  "test_weeks": [
+    "2011-09-12",
+    "2011-11-28"
+  ],
+  "next_week": "2011-12-05",
+  "n_candidates": 9,
+  "selection_rule": "WAPE validasi terendah di antara metode dengan |bias validasi| <= 10%",
+  "best_model": "LGB Tweedie + fitur pesanan",
+  "baseline_model": "MA4 (baseline)",
+  "best_wape_test": 45.941,
+  "baseline_wape_test": 47.707,
+  "lgbm_better_products": 57,
+  "significance": [
+    {
+      "pembanding": "MA4 (baseline)",
+      "DM_HLN": 1.7992,
+      "p_DM": 0.0497,
+      "p_wilcoxon": 0.0123
+    },
+    {
+      "pembanding": "LGB residual, loss L2 (versi lama)",
+      "DM_HLN": 1.5637,
+      "p_DM": 0.0731,
+      "p_wilcoxon": 0.0934
+    }
+  ],
+  "interval_quantiles": [
+    0.075,
+    0.925
+  ],
+  "interval_coverage_val": 80.9,
+  "interval_coverage_test": 78.6,
+  "forecast_total_next": 23889.0,
+  "roll4_total_last": 28578.9,
+  "pooled_elasticity": -1.5365,
+  "pooled_elasticity_se": 0.1245,
+  "elasticity_own_estimate": 89,
+  "elasticity_fallback": 9,
+  "feature_importance": {
+    "StockCode_cat": 1748,
+    "week_of_year": 858,
+    "lag_4": 846,
+    "wk_to_xmas": 831,
+    "lag_52": 805,
+    "roll_std_4": 669,
+    "lag_3": 644,
+    "lag_2": 612,
+    "lag_1": 601,
+    "roll_mean_8": 573,
+    "ewm_8": 572,
+    "price_ratio_8": 516,
+    "orders_lag1": 477,
+    "orders_rmean4": 468,
+    "cust_lag1": 422,
+    "roll_mean_4": 408,
+    "roll_med_4": 402,
+    "price_lag_1": 272,
+    "holiday_count": 167,
+    "month": 109,
+    "is_xmas_season": 0
+  },
+  "tuning": null,
+  "corr_C1_C5": 0.257
+}
